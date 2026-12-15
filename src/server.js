@@ -14,11 +14,12 @@ const databasePath = resolve(
 mkdirSync(dirname(databasePath), { recursive: true });
 
 const database = openDatabase(databasePath);
-const server = createApp(database);
 const port = Number(process.env.PORT ?? 3000);
+const primaryChannel = process.env.PRIMARY_CHANNEL ?? 'WHATSAPP';
+const server = createApp(database, { primaryChannel });
 const adapters = createMockChannelAdapters();
 const worker = createNotificationWorker(database, adapters, {
-  primaryChannel: process.env.PRIMARY_CHANNEL ?? 'WHATSAPP',
+  primaryChannel,
   maxAttempts: Number(process.env.MAX_NOTIFICATION_ATTEMPTS ?? 3),
 });
 

@@ -26,6 +26,12 @@ export function validateAppointmentRequest(body, idempotencyKey) {
   if (!isRecord(body) || !isRecord(body.patient) || !isRecord(body.appointment)) {
     throw invalidRequest('Request must include patient and appointment objects.');
   }
+  if (
+    body.demo !== undefined
+    && (!isRecord(body.demo) || typeof body.demo.simulatePrimaryFailure !== 'boolean')
+  ) {
+    throw invalidRequest('demo.simulatePrimaryFailure must be a boolean when provided.');
+  }
 
   const { name, email, phone } = body.patient;
   if (typeof name !== 'string' || name.trim().length === 0 || name.length > 200) {
@@ -49,6 +55,7 @@ export function validateAppointmentRequest(body, idempotencyKey) {
     appointmentDateTime: dateTime,
     appointmentTimeZone: timeZone,
     appointmentInstant,
+    simulatePrimaryFailure: body.demo?.simulatePrimaryFailure === true,
   };
 }
 
@@ -67,7 +74,9 @@ export function createAppointment(database, appointment) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
   `);
   const insertJob = database.prepare(
-    "INSERT INTO notification_jobs (id, appointment_id, status, created_at) VALUES (?, ?, 'QUEUED', ?)",
+    `INSERT INTO notification_jobs (
+      id, appointment_id, status, created_at, simulate_primary_failure
+    ) VALUES (?, ?, 'QUEUED', ?, ?)`,
   );
 
   database.exec('BEGIN IMMEDIATE');
@@ -97,7 +106,12 @@ export function createAppointment(database, appointment) {
       appointment.appointmentInstant,
       now,
     );
-    insertJob.run(randomUUID(), id, now);
+    insertJob.run(
+      randomUUID(),
+      id,
+      now,
+      appointment.simulatePrimaryFailure ? 1 : 0,
+    );
     database.exec('COMMIT');
     return { id, created: true };
   } catch (error) {
@@ -114,4 +128,43 @@ export function getAppointment(database, id) {
     FROM appointments
     WHERE id = ?
   `).get(id);
+}
+
+export function listAppointments(database) {
+  const appointments = database.prepare(`
+    SELECT id, patient_name, patient_email, patient_phone,
+      appointment_local_datetime, appointment_time_zone, appointment_instant,
+      notification_status, created_at
+    FROM appointments
+    ORDER BY created_at DESC, id DESC
+  `).all();
+  const attempts = database.prepare(`
+    SELECT channel, attempt_status, attempted_at, error_message, provider_message_id
+    FROM notification_attempts
+    WHERE appointment_id = ?
+    ORDER BY attempted_at, rowid
+  `);
+
+  return appointments.map((appointment) => ({
+    id: appointment.id,
+    patient: {
+      name: appointment.patient_name,
+      email: appointment.patient_email,
+      phone: appointment.patient_phone,
+    },
+    appointment: {
+      dateTime: appointment.appointment_local_datetime,
+      timeZone: appointment.appointment_time_zone,
+      instant: appointment.appointment_instant,
+    },
+    notificationStatus: appointment.notification_status,
+    createdAt: appointment.created_at,
+    attempts: attempts.all(appointment.id).map((attempt) => ({
+      channel: attempt.channel,
+      status: attempt.attempt_status,
+      attemptedAt: attempt.attempted_at,
+      error: attempt.error_message,
+      providerMessageId: attempt.provider_message_id,
+    })),
+  }));
 }

@@ -56,6 +56,27 @@ test('creates an appointment and a queued notification job', async () => {
   assert.equal(body.appointment.instant, '2026-12-20T19:30:00Z');
   assert.equal(database.prepare('SELECT COUNT(*) AS count FROM appointments').get().count, 1);
   assert.equal(database.prepare('SELECT COUNT(*) AS count FROM notification_jobs').get().count, 1);
+
+  const listResponse = await fetch(`${baseUrl}/api/appointments`);
+  const listBody = await listResponse.json();
+  assert.equal(listResponse.status, 200);
+  assert.equal(listBody.appointments.length, 1);
+  assert.equal(listBody.appointments[0].patient.name, 'Avery Patient');
+  assert.equal(listBody.appointments[0].notificationStatus, 'PENDING');
+  assert.deepEqual(listBody.appointments[0].attempts, []);
+});
+
+test('serves the UI and exposes the configured notification channels', async () => {
+  const pageResponse = await fetch(baseUrl);
+  const html = await pageResponse.text();
+  const configResponse = await fetch(`${baseUrl}/api/config`);
+  const config = await configResponse.json();
+
+  assert.equal(pageResponse.status, 200);
+  assert.match(pageResponse.headers.get('content-type'), /text\/html/);
+  assert.match(html, /Create appointment/);
+  assert.equal(configResponse.status, 200);
+  assert.deepEqual(config, { primaryChannel: 'WHATSAPP', fallbackChannel: 'EMAIL' });
 });
 
 test('replays the same idempotent request without creating another job', async () => {

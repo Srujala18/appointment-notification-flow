@@ -68,6 +68,7 @@ test('migrates existing notification jobs and attempts', (t) => {
 
   assert.ok(jobColumns.some(({ name }) => name === 'attempt_count'));
   assert.ok(jobColumns.some(({ name }) => name === 'claimed_at'));
+  assert.ok(jobColumns.some(({ name }) => name === 'simulate_primary_failure'));
   assert.equal(attempt.job_id, null);
   assert.equal(attempt.attempt_number, 1);
   assert.equal(attempt.attempt_status, 'SUCCEEDED');

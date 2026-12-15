@@ -1,7 +1,21 @@
 import { createServer } from 'node:http';
-import { createAppointment, getAppointment, validateAppointmentRequest } from './appointments.js';
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  createAppointment,
+  getAppointment,
+  listAppointments,
+  validateAppointmentRequest,
+} from './appointments.js';
 
 const MAX_BODY_BYTES = 1024 * 1024;
+const PUBLIC_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const STATIC_FILES = new Map([
+  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
+  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+]);
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, { 'content-type': 'application/json; charset=utf-8' });
@@ -31,8 +45,49 @@ async function readJsonBody(request) {
   }
 }
 
-export function createApp(database) {
+async function serveStatic(pathname, response) {
+  const asset = STATIC_FILES.get(pathname);
+  if (!asset) {
+    return false;
+  }
+
+  try {
+    const body = await readFile(resolve(PUBLIC_DIRECTORY, asset[0]));
+    response.writeHead(200, {
+      'content-type': asset[1],
+      'cache-control': 'no-cache',
+    });
+    response.end(body);
+    return true;
+  } catch (error) {
+    console.error(`Failed to serve ${asset[0]}:`, error);
+    sendJson(response, 500, { error: 'Unable to load the application UI.' });
+    return true;
+  }
+}
+
+export function createApp(database, { primaryChannel = 'WHATSAPP' } = {}) {
   return createServer(async (request, response) => {
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+
+    if (request.method === 'GET' && pathname === '/api/appointments') {
+      try {
+        sendJson(response, 200, { appointments: listAppointments(database) });
+      } catch (error) {
+        console.error('Failed to list appointments:', error);
+        sendJson(response, 500, { error: 'Unable to load appointments.' });
+      }
+      return;
+    }
+
+    if (request.method === 'GET' && pathname === '/api/config') {
+      sendJson(response, 200, {
+        primaryChannel,
+        fallbackChannel: primaryChannel === 'WHATSAPP' ? 'EMAIL' : 'WHATSAPP',
+      });
+      return;
+    }
+
     if (request.method === 'POST' && request.url === '/appointments') {
       try {
         const body = await readJsonBody(request);
@@ -67,6 +122,10 @@ export function createApp(database) {
           sendJson(response, 500, { error: 'Internal server error.' });
         }
       }
+      return;
+    }
+
+    if (request.method === 'GET' && await serveStatic(pathname, response)) {
       return;
     }
 

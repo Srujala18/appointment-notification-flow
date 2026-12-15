@@ -2,7 +2,7 @@
 
 An assessment design for accepting an appointment and sending a confirmation through a primary notification channel, with an automatic fallback if the primary send fails.
 
-> **Implementation status:** The API, SQLite job worker, mock email/WhatsApp adapters, primary/fallback flow, bounded retries, and attempt tracking are implemented. Live provider integrations and delivery callbacks are not implemented.
+> **Implementation status:** The browser UI, API, SQLite job worker, mock email/WhatsApp adapters, primary/fallback flow, bounded retries, and attempt tracking are implemented. Live provider integrations and delivery callbacks are not implemented.
 
 ## Scope
 
@@ -112,6 +112,8 @@ curl -X POST http://localhost:3000/appointments \
 ```
 
 The endpoint stores the appointment and queues a job. The worker processes it asynchronously; mock providers accept sends by default. No live provider calls are made.
+
+Open [http://localhost:3000](http://localhost:3000) to use the browser dashboard. Create an appointment with the form; the activity table updates automatically with the worker's status and each channel attempt. Select **Simulate primary failure** to watch the configured fallback succeed. This switch only simulates a provider failure in the mock workflow; it cannot send real messages.
 
 ### Mock workflow outcomes
 

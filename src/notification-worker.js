@@ -44,7 +44,7 @@ export function createNotificationWorker(database, adapters, {
 
     try {
       const candidate = database.prepare(`
-        SELECT id, appointment_id, status, attempt_count
+        SELECT id, appointment_id, status, attempt_count, simulate_primary_failure
         FROM notification_jobs
         WHERE status = 'QUEUED'
           OR (status = 'PROCESSING' AND (claimed_at IS NULL OR claimed_at <= ?))
@@ -139,6 +139,9 @@ export function createNotificationWorker(database, adapters, {
 
     let result;
     try {
+      if (job.simulate_primary_failure === 1 && channel === primaryChannel) {
+        throw new Error('Demo simulation: the primary channel was set to fail.');
+      }
       result = await adapters[channel].sendConfirmation(job.appointment, {
         idempotencyKey: `${job.id}:${channel}`,
       });

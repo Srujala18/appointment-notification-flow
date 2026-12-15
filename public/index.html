@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Appointment Flow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="Appointment Flow home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="6" width="24" height="22" rx="7" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M10 4v5M22 4v5M9 14h14M11 20l3 3 7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+            </svg>
+          </span>
+          <span class="brand-name">flow<span>.</span></span>
+        </a>
+
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="side-nav">
+          <a class="nav-link active" href="#overview" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"></rect></svg>
+            Overview
+          </a>
+          <a class="nav-link" href="#appointments">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"></rect><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></svg>
+            Appointments
+            <span class="nav-count" id="nav-count">0</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sandbox-card">
+            <span class="sandbox-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5Z" stroke="currentColor" stroke-width="1.6"></path><path d="m4.5 8.3 7.5 4.2 7.5-4.2M12 12.5v7.2" stroke="currentColor" stroke-width="1.6"></path></svg></span>
+            <strong>Safe sandbox</strong>
+            <p>Notifications are simulated. No real messages are sent.</p>
+            <span class="sandbox-status"><i></i> Mock providers active</span>
+          </div>
+          <div class="sidebar-foot">APPOINTMENT NOTIFICATIONS<br><span>DEMO WORKSPACE</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div>
+          <div class="topbar-right">
+            <span class="environment-pill"><i></i> Demo environment</span>
+            <span class="avatar" aria-label="Demo workspace">DF</span>
+          </div>
+        </header>
+
+        <div class="page-wrap">
+          <section class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> NOTIFICATION WORKSPACE</div>
+              <h1>Good care starts<br class="mobile-break"> with a <span>confirmation.</span></h1>
+              <p class="welcome-copy">Create an appointment and watch its confirmation flow from queue to delivery.</p>
+            </div>
+            <div class="today-card">
+              <span class="today-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="1.6"></rect><path d="M8 3.5v4M16 3.5v4M4.5 10h15" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"></path></svg></span>
+              <div><span class="today-label">TODAY</span><strong id="today-date">—</strong></div>
+            </div>
+          </section>
+
+          <section class="stats-grid" aria-label="Appointment summary">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total appointments</span><span class="stat-icon mint"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 4v4M16.5 4v4M4 9h16M5.5 6h13A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span></div>
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-foot"><span class="stat-dot green"></span> All appointments</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Awaiting confirmation</span><span class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 7.5v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg></span></div>
+              <div class="stat-value" id="stat-pending">0</div>
+              <div class="stat-foot"><span class="stat-dot amber-dot"></span> In the notification queue</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Confirmed</span><span class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.1V12a8 8 0 1 1-4.75-7.32" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path><path d="m8.7 11.8 3.1 3.1L20.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+              <div class="stat-value" id="stat-confirmed">0</div>
+              <div class="stat-foot"><span class="stat-dot blue-dot"></span> Accepted by a mock provider</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Needs attention</span><span class="stat-icon rose"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4 21 20H3l9-16Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M12 9v4.5M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span></div>
+              <div class="stat-value" id="stat-failed">0</div>
+              <div class="stat-foot"><span class="stat-dot rose-dot"></span> Both channels failed</div>
+            </article>
+          </section>
+
+          <section class="workflow-banner" aria-label="Notification workflow">
+            <div class="workflow-heading">
+              <span class="workflow-spark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 1.65 6.35L20 11l-6.35 1.65L12 19l-1.65-6.35L4 11l6.35-1.65L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg></span>
+              <div><strong>Your notification flow</strong><span>Fallback activates automatically if the primary channel fails.</span></div>
+            </div>
+            <div class="workflow-steps">
+              <div class="flow-step"><span class="flow-number">01</span><span class="channel-mark whatsapp">W</span><span><b id="primary-channel">WhatsApp</b><small>Primary channel</small></span></div>
+              <span class="flow-connector"><i></i><svg viewBox="0 0 20 12" fill="none" aria-hidden="true"><path d="M1 6h17m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><i></i></span>
+              <div class="flow-step"><span class="flow-number">02</span><span class="channel-mark email">✉</span><span><b id="fallback-channel">Email</b><small>Automatic fallback</small></span></div>
+            </div>
+            <span class="mock-tag"><i></i> MOCK MODE</span>
+          </section>
+
+          <section class="workspace-grid">
+            <section class="appointments-panel panel" id="appointments">
+              <div class="panel-heading">
+                <div><div class="section-kicker">ACTIVITY</div><h2>Recent appointments</h2><p>Track each notification attempt and outcome.</p></div>
+                <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh appointments" title="Refresh">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>PATIENT</th><th>APPOINTMENT</th><th>NOTIFICATION</th></tr></thead>
+                  <tbody id="appointment-rows"></tbody>
+                </table>
+                <div class="empty-state" id="empty-state">
+                  <span class="empty-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="1.5"></rect><path d="M8 3.5v4M16 3.5v4M4.5 10h15M8 14h4M8 17h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span>
+                  <strong>No appointments yet</strong>
+                  <span>Create your first appointment to see the notification flow in action.</span>
+                  <button class="text-button" id="empty-create-button" type="button">Create an appointment <span aria-hidden="true">→</span></button>
+                </div>
+              </div>
+              <div class="table-footer"><span id="results-count">Showing 0 appointments</span><span class="live-indicator"><i></i> Live updates</span></div>
+            </section>
+
+            <aside class="form-panel panel" id="create-appointment">
+              <div class="form-heading">
+                <span class="form-heading-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span>
+                <div><div class="section-kicker">NEW BOOKING</div><h2>Create appointment</h2></div>
+              </div>
+              <p class="form-intro">Add patient details and we’ll take care of the confirmation.</p>
+              <form id="appointment-form">
+                <label for="patient-name">Patient name <span>*</span></label>
+                <input id="patient-name" name="name" autocomplete="name" placeholder="e.g. Alex Morgan" maxlength="200" required>
+
+                <label for="patient-email">Email address <span>*</span></label>
+                <div class="input-with-icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"></rect><path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <input id="patient-email" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required>
+                </div>
+
+                <label for="patient-phone">Phone number <span>*</span></label>
+                <div class="input-with-icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 3.8h9.6A1.7 1.7 0 0 1 18.5 5.5v13a1.7 1.7 0 0 1-1.7 1.7H7.2a1.7 1.7 0 0 1-1.7-1.7v-13a1.7 1.7 0 0 1 1.7-1.7Z" stroke="currentColor" stroke-width="1.5"></path><path d="M10 17.2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+                  <input id="patient-phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 555 123 4567" pattern="^\+[1-9]\d{7,14}$" title="Use international format, for example +15551234567" required>
+                </div>
+                <span class="field-hint">Use international format, e.g. +15551234567</span>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="appointment-date">Date <span>*</span></label>
+                    <input id="appointment-date" name="date" type="date" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="appointment-time">Time <span>*</span></label>
+                    <input id="appointment-time" name="time" type="time" required>
+                  </div>
+                </div>
+
+                <label for="appointment-timezone">Timezone <span>*</span></label>
+                <div class="input-with-icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"></circle><path d="M3.8 12h16.4M12 3.5c2.1 2.3 3.1 5.1 3.1 8.5s-1 6.2-3.1 8.5C9.9 18.2 8.9 15.4 8.9 12s1-6.2 3.1-8.5Z" stroke="currentColor" stroke-width="1.4"></path></svg>
+                  <input id="appointment-timezone" name="timeZone" placeholder="America/New_York" required>
+                </div>
+                <span class="field-hint">Times are local to this IANA timezone. DST-ambiguous times are rejected.</span>
+
+                <label class="demo-toggle" for="simulate-primary-failure">
+                  <input id="simulate-primary-failure" name="simulatePrimaryFailure" type="checkbox">
+                  <span class="toggle-copy"><strong>Simulate primary failure</strong><small>See the automatic fallback in action.</small></span>
+                  <span class="toggle-badge">MOCK ONLY</span>
+                </label>
+
+                <div class="form-notice"><span class="notice-check">✓</span><span><strong>Safe to test</strong><br>Only mock notifications are sent in this demo.</span></div>
+                <button class="submit-button" id="submit-button" type="submit"><span>Create appointment</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+                <div class="form-message" id="form-message" role="status" aria-live="polite"></div>
+              </form>
+            </aside>
+          </section>
+
+          <footer class="page-footer"><span>Built for thoughtful patient communication.</span><span><i></i> Demo mode · No live notifications</span></footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

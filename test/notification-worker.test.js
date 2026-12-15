@@ -9,6 +9,7 @@ import { createNotificationWorker } from '../src/notification-worker.js';
 function createFixture(t, {
   adapterOptions = {},
   primaryChannel = 'WHATSAPP',
+  simulatePrimaryFailure = false,
   maxAttempts = 3,
   workerOptions = {},
 } = {}) {
@@ -25,6 +26,7 @@ function createFixture(t, {
       dateTime: '2026-12-20T14:30:00',
       timeZone: 'America/New_York',
     },
+    demo: { simulatePrimaryFailure },
   }, `worker-${randomUUID()}`);
   const saved = createAppointment(database, appointment);
   const job = database.prepare(
@@ -102,6 +104,29 @@ test('supports email as the primary channel with WhatsApp fallback', async (t) =
   assert.equal(getAppointmentStatus(database, job.appointment_id), 'FALLBACK_SENT');
   assert.equal(adapters.EMAIL.calls, 1);
   assert.equal(adapters.WHATSAPP.deliveries, 1);
+});
+
+test('records the simulated primary failure and uses fallback', async (t) => {
+  const { database, job, adapters, worker } = createFixture(t, {
+    simulatePrimaryFailure: true,
+  });
+
+  const result = await worker.processNext();
+  const attempts = database.prepare(`
+    SELECT channel, attempt_status, error_message
+    FROM notification_attempts
+    WHERE job_id = ?
+  `).all(job.id);
+
+  assert.equal(result.status, 'FALLBACK_SENT');
+  assert.equal(getAppointmentStatus(database, job.appointment_id), 'FALLBACK_SENT');
+  assert.equal(adapters.WHATSAPP.calls, 0);
+  assert.equal(adapters.EMAIL.deliveries, 1);
+  assert.deepEqual(
+    attempts.map(({ channel, attempt_status }) => `${channel}:${attempt_status}`).sort(),
+    ['EMAIL:SUCCEEDED', 'WHATSAPP:FAILED'],
+  );
+  assert.match(attempts.find(({ channel }) => channel === 'WHATSAPP').error_message, /Demo simulation/);
 });
 
 test('stops retrying after the configured attempt limit', async (t) => {

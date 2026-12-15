@@ -28,7 +28,8 @@ export function openDatabase(path = ':memory:') {
       attempt_count INTEGER NOT NULL DEFAULT 0,
       claimed_at TEXT,
       claim_token TEXT,
-      last_error TEXT
+      last_error TEXT,
+      simulate_primary_failure INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS notification_attempts (
@@ -50,6 +51,7 @@ export function openDatabase(path = ':memory:') {
   ensureColumn(database, 'notification_jobs', 'claimed_at', 'TEXT');
   ensureColumn(database, 'notification_jobs', 'claim_token', 'TEXT');
   ensureColumn(database, 'notification_jobs', 'last_error', 'TEXT');
+  ensureColumn(database, 'notification_jobs', 'simulate_primary_failure', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(database, 'notification_attempts', 'job_id', 'TEXT REFERENCES notification_jobs(id)');
   ensureColumn(database, 'notification_attempts', 'attempt_number', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn(database, 'notification_attempts', 'attempt_status', "TEXT NOT NULL DEFAULT 'STARTED'");
