@@ -1,3 +1,5 @@
+import { createStaticDemoAppointment } from './pages-demo.js';
+
 const form = document.querySelector('#appointment-form');
 const formMessage = document.querySelector('#form-message');
 const submitButton = document.querySelector('#submit-button');
@@ -6,6 +8,8 @@ const emptyState = document.querySelector('#empty-state');
 const resultsCount = document.querySelector('#results-count');
 const refreshButton = document.querySelector('#refresh-button');
 const timeZoneInput = document.querySelector('#appointment-timezone');
+const isGitHubPagesDemo = document.querySelector('meta[name="app-mode"]')?.content === 'github-pages';
+const PAGE_DEMO_STORAGE_KEY = 'appointment-notification-flow.github-pages.v1';
 
 const statusLabels = {
   PENDING: 'In progress',
@@ -120,26 +124,37 @@ function renderAppointments(appointments) {
 }
 
 async function loadAppointments() {
+  if (isGitHubPagesDemo) {
+    const storedAppointments = localStorage.getItem(PAGE_DEMO_STORAGE_KEY);
+    renderAppointments(storedAppointments ? JSON.parse(storedAppointments) : []);
+    return;
+  }
+
   const response = await fetch('/api/appointments', { headers: { accept: 'application/json' } });
   const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error ?? 'Unable to load appointments.');
-  }
+  if (!response.ok) throw new Error(data.error ?? 'Unable to load appointments.');
   renderAppointments(data.appointments);
 }
 
 async function loadConfiguration() {
+  if (isGitHubPagesDemo) {
+    updateChannelLabels('WHATSAPP', 'EMAIL');
+    return;
+  }
+
   const response = await fetch('/api/config', { headers: { accept: 'application/json' } });
   const config = await response.json();
-  if (!response.ok) {
-    throw new Error(config.error ?? 'Unable to load notification configuration.');
-  }
+  if (!response.ok) throw new Error(config.error ?? 'Unable to load notification configuration.');
+  updateChannelLabels(config.primaryChannel, config.fallbackChannel);
+}
+
+function updateChannelLabels(primaryChannel, fallbackChannel) {
   const channels = {
     WHATSAPP: 'WhatsApp',
     EMAIL: 'Email',
   };
-  document.querySelector('#primary-channel').textContent = channels[config.primaryChannel];
-  document.querySelector('#fallback-channel').textContent = channels[config.fallbackChannel];
+  document.querySelector('#primary-channel').textContent = channels[primaryChannel];
+  document.querySelector('#fallback-channel').textContent = channels[fallbackChannel];
 }
 
 function showLoadError() {
@@ -183,6 +198,19 @@ form.addEventListener('submit', async (event) => {
   setFormMessage('');
 
   try {
+    if (isGitHubPagesDemo) {
+      const savedAppointment = createStaticDemoAppointment(appointment, {
+        storage: localStorage,
+      });
+      form.reset();
+      setFormDefaults();
+      setFormMessage(savedAppointment.notificationStatus === 'FALLBACK_SENT'
+        ? 'Primary failure simulated. The mock email fallback was accepted.'
+        : 'Mock WhatsApp confirmation accepted successfully.');
+      await loadAppointments();
+      return;
+    }
+
     const response = await fetch('/appointments', {
       method: 'POST',
       headers: {
@@ -225,5 +253,13 @@ document.querySelector('#today-date').textContent = new Intl.DateTimeFormat(unde
 }).format(new Date());
 setFormDefaults();
 
+if (isGitHubPagesDemo) {
+  document.querySelector('#environment-label').textContent = 'GitHub Pages demo';
+  document.querySelector('#sandbox-status').lastChild.textContent = ' Browser-only simulation';
+  document.querySelector('#deployment-mode').lastChild.textContent = ' GitHub Pages · Browser-only mock';
+}
+
 Promise.all([loadConfiguration(), loadAppointments()]).catch(showLoadError);
-window.setInterval(() => loadAppointments().catch(showLoadError), 3_000);
+if (!isGitHubPagesDemo) {
+  window.setInterval(() => loadAppointments().catch(showLoadError), 3_000);
+}

@@ -8,13 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" type="module"></script>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" type="module"></script>
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="/" aria-label="Appointment Flow home">
+        <a class="brand" href="./" aria-label="Appointment Flow home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <rect x="4" y="6" width="24" height="22" rx="7" stroke="currentColor" stroke-width="2"></rect>
@@ -42,7 +42,7 @@
             <span class="sandbox-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5Z" stroke="currentColor" stroke-width="1.6"></path><path d="m4.5 8.3 7.5 4.2 7.5-4.2M12 12.5v7.2" stroke="currentColor" stroke-width="1.6"></path></svg></span>
             <strong>Safe sandbox</strong>
             <p>Notifications are simulated. No real messages are sent.</p>
-            <span class="sandbox-status"><i></i> Mock providers active</span>
+            <span class="sandbox-status" id="sandbox-status"><i></i> Mock providers active</span>
           </div>
           <div class="sidebar-foot">APPOINTMENT NOTIFICATIONS<br><span>DEMO WORKSPACE</span></div>
         </div>
@@ -52,7 +52,7 @@
         <header class="topbar">
           <div class="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div>
           <div class="topbar-right">
-            <span class="environment-pill"><i></i> Demo environment</span>
+            <span class="environment-pill"><i></i> <span id="environment-label">Demo environment</span></span>
             <span class="avatar" aria-label="Demo workspace">DF</span>
           </div>
         </header>
@@ -183,7 +183,7 @@
             </aside>
           </section>
 
-          <footer class="page-footer"><span>Built for thoughtful patient communication.</span><span><i></i> Demo mode · No live notifications</span></footer>
+          <footer class="page-footer"><span>Built for thoughtful patient communication.</span><span id="deployment-mode"><i></i> Demo mode · No live notifications</span></footer>
         </div>
       </main>
     </div>

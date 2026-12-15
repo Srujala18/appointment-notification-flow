@@ -2,7 +2,7 @@
 
 An assessment design for accepting an appointment and sending a confirmation through a primary notification channel, with an automatic fallback if the primary send fails.
 
-> **Implementation status:** The browser UI, API, SQLite job worker, mock email/WhatsApp adapters, primary/fallback flow, bounded retries, and attempt tracking are implemented. Live provider integrations and delivery callbacks are not implemented.
+> **Implementation status:** The browser UI, API, SQLite job worker, mock email/WhatsApp adapters, primary/fallback flow, bounded retries, and attempt tracking are implemented. A GitHub Pages build runs a clearly labeled browser-only simulation; it does not run the Node API, SQLite database, or worker. Live provider integrations and delivery callbacks are not implemented.
 
 ## Scope
 
@@ -114,6 +114,17 @@ curl -X POST http://localhost:3000/appointments \
 The endpoint stores the appointment and queues a job. The worker processes it asynchronously; mock providers accept sends by default. No live provider calls are made.
 
 Open [http://localhost:3000](http://localhost:3000) to use the browser dashboard. Create an appointment with the form; the activity table updates automatically with the worker's status and each channel attempt. Select **Simulate primary failure** to watch the configured fallback succeed. This switch only simulates a provider failure in the mock workflow; it cannot send real messages.
+
+## Deploy the static demo to GitHub Pages
+
+The GitHub Pages site is a static, browser-only version of the demo. It simulates WhatsApp/email results and stores demo appointments in that browser's local storage; it does not connect to the Node API or share stored appointments between reviewers. Do not enter real patient information.
+
+1. In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source.
+2. Push to `main` or run **Actions → Deploy GitHub Pages → Run workflow**.
+3. Wait for the **Deploy GitHub Pages** workflow to finish, then open its deployment URL. For this repository, the expected URL is [https://srujala18.github.io/appointment-notification-flow/](https://srujala18.github.io/appointment-notification-flow/).
+4. Share that URL with the reviewer. They can create a sample appointment and select **Simulate primary failure** to see `WhatsApp failed → Email accepted`.
+
+To build the same Pages files locally, run `npm run build:pages`; the deployable static site is written to `dist/`. The regular `npm start` command continues to use the real local API, SQLite database, and background worker with mock providers.
 
 ### Mock workflow outcomes
 

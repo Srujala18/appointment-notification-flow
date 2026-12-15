@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node src/server.js",
+    "build:pages": "node scripts/build-pages.js",
     "test": "node --test"
   },
   "dependencies": {

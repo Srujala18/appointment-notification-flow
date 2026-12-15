@@ -69,12 +69,15 @@ test('creates an appointment and a queued notification job', async () => {
 test('serves the UI and exposes the configured notification channels', async () => {
   const pageResponse = await fetch(baseUrl);
   const html = await pageResponse.text();
+  const demoModuleResponse = await fetch(`${baseUrl}/pages-demo.js`);
   const configResponse = await fetch(`${baseUrl}/api/config`);
   const config = await configResponse.json();
 
   assert.equal(pageResponse.status, 200);
   assert.match(pageResponse.headers.get('content-type'), /text\/html/);
   assert.match(html, /Create appointment/);
+  assert.equal(demoModuleResponse.status, 200);
+  assert.match(await demoModuleResponse.text(), /resolveStaticAppointmentInstant/);
   assert.equal(configResponse.status, 200);
   assert.deepEqual(config, { primaryChannel: 'WHATSAPP', fallbackChannel: 'EMAIL' });
 });
